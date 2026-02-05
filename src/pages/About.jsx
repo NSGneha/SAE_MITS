@@ -1,61 +1,122 @@
+import React, { useState, useRef, useEffect } from "react";
+import "./About.css";
+
+import Bicycle from "../assets/Bicycle.jpg";
+import Drone from "../assets/Drone.jpg";
+import H11 from "../assets/H11.png";
+import H12 from "../assets/H12.jpg";
+import SAE from "../assets/SAE.jpg";
+
+const baseImages = [
+  { src: Bicycle, caption: "Innovative Bicycle Project" },
+  { src: Drone, caption: "Team Avium – Drone Design" },
+  { src: H11, caption: "H11 Vehicle at Event" },
+  { src: H12, caption: "H12 Team On Track" },
+  { src: SAE, caption: "SAE Club Activities" },
+];
+
 const About = () => {
-    return (
-        <div className="bg-black min-h-screen py-20">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h1 className="text-4xl md:text-5xl font-bold text-white mb-8 border-l-4 border-red-600 pl-6">
-                    Who We Are
-                </h1>
+  const visibleCount = 4;
 
-                <div className="space-y-12 text-gray-300 text-lg leading-relaxed">
-                    <section>
-                        <p>
-                            The SAE Club is a premier student organization dedicated to the design, manufacturing, and testing of vehicles.
-                            Founded in 2010, we have grown from a small group of enthusiasts to a powerhouse team of over 50 members
-                            competing in Formula SAE, Baja SAE, and Aero Design challenges.
-                        </p>
-                    </section>
+  // duplicate for infinite loop
+  const images = [...baseImages, ...baseImages, ...baseImages];
 
-                    <section className="grid md:grid-cols-2 gap-8 my-12">
-                        <div className="bg-neutral-900 p-8 rounded-xl border-t-2 border-red-600">
-                            <h2 className="text-2xl font-bold text-white mb-4">Our Mission</h2>
-                            <p>
-                                To provide a platform for students to apply engineering concepts in a practical environment, fostering innovation,
-                                teamwork, and technical excellence in the automotive field.
-                            </p>
-                        </div>
-                        <div className="bg-neutral-900 p-8 rounded-xl border-t-2 border-red-600">
-                            <h2 className="text-2xl font-bold text-white mb-4">Our Vision</h2>
-                            <p>
-                                To be the leading collegiate automotive engineering team, recognized for our technical prowess and the quality of
-                                engineers we produce for the industry.
-                            </p>
-                        </div>
-                    </section>
+  const trackRef = useRef(null);
 
-                    <section>
-                        <h2 className="text-3xl font-bold text-white mb-6">Our History</h2>
-                        <div className="relative border-l border-gray-700 ml-3 pl-8 space-y-8">
-                            <div className="relative">
-                                <span className="absolute -left-[41px] top-1 h-5 w-5 rounded-full bg-red-600 border-4 border-black"></span>
-                                <h3 className="text-xl font-bold text-white">2024</h3>
-                                <p>Top 5 finish in International Formula Student Competition.</p>
-                            </div>
-                            <div className="relative">
-                                <span className="absolute -left-[41px] top-1 h-5 w-5 rounded-full bg-red-600 border-4 border-black"></span>
-                                <h3 className="text-xl font-bold text-white">2020</h3>
-                                <p>Launch of our first Electric Vehicle prototype.</p>
-                            </div>
-                            <div className="relative">
-                                <span className="absolute -left-[41px] top-1 h-5 w-5 rounded-full bg-red-600 border-4 border-black"></span>
-                                <h3 className="text-xl font-bold text-white">2010</h3>
-                                <p>Club established with 12 founding members.</p>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-            </div>
+  // start in middle
+  const [index, setIndex] = useState(baseImages.length);
+
+  // autoplay
+  useEffect(() => {
+    const id = setInterval(() => {
+      setIndex((prev) => prev + 1);
+    }, 4000); // change speed here (ms)
+    return () => clearInterval(id);
+  }, []);
+
+  const handleNext = () => setIndex((prev) => prev + 1);
+  const handlePrev = () => setIndex((prev) => prev - 1);
+
+  // infinite reset
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const total = images.length;
+
+    // right end
+    if (index >= total - visibleCount) {
+      setTimeout(() => {
+        track.style.transition = "none";
+        setIndex(baseImages.length);
+      }, 500);
+      setTimeout(() => {
+        track.style.transition = "transform 0.5s ease";
+      }, 600);
+    }
+
+    // left end
+    if (index <= 0) {
+      setTimeout(() => {
+        track.style.transition = "none";
+        setIndex(baseImages.length);
+      }, 500);
+      setTimeout(() => {
+        track.style.transition = "transform 0.5s ease";
+      }, 600);
+    }
+  }, [index, images.length, baseImages.length, visibleCount]);
+
+  return (
+    <section className="sae-page">
+      {/* HERO SECTION */}
+      <div className="sae-hero">
+        <div className="sae-hero-bg" />
+        <div className="sae-hero-overlay" />
+        <div className="sae-hero-content">
+          <h2 className="sae-hero-title">ABOUT SAE MITS</h2>
+          <p className="sae-hero-text">
+            We are the SAE Collegiate Club at Muthoot Institute of Technology
+            and Science – a student-driven community focused on hands-on
+            engineering, tech events, competitions, and industry collaboration.
+          </p>
         </div>
-    );
+      </div>
+
+      {/* MAIN SECTION */}
+      <div className="sae-main">
+        <h3 className="sae-section-heading">WHAT DO WE DO</h3>
+
+        <div className="carousel-wrapper">
+          <button className="carousel-arrow left" onClick={handlePrev}>
+            &#8249;
+          </button>
+
+          <div className="carousel-container">
+            <div
+              ref={trackRef}
+              className="carousel-track"
+              style={{
+                transform: `translateX(-${index * (100 / visibleCount)}%)`,
+              }}
+            >
+              {images.map((item, i) => (
+                <div className="carousel-card" key={i}>
+                  <img src={item.src} alt={item.caption} />
+                  <div className="carousel-caption">{item.caption}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button className="carousel-arrow right" onClick={handleNext}>
+            &#8250;
+          </button>
+        </div>
+
+      </div>
+    </section>
+  );
 };
 
 export default About;
